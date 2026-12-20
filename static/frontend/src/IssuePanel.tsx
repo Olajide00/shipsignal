@@ -36,7 +36,7 @@ export function IssuePanel({
       <h4 className="section-title">Evidence</h4>
       <Evidence pullRequests={data.pullRequests} deployments={data.deployments} />
 
-      <GraphStatus available={data.graphAvailable} detail={data.graphDetail} />
+      <GraphStatus available={data.graphAvailable} detail={data.graphDetail} source={data.evidenceSource} />
     </div>
   );
 }

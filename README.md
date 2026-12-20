@@ -4,7 +4,7 @@
 
 ShipSignal turns the Teamwork Graph's cross-product context — linked pull requests, deployments — into a deterministic, explainable release-readiness verdict on every Jira issue, exposed four ways: an **issue panel**, a **project radar page**, a **Rovo agent** you can ask in chat, and **MCP tools** any agent can call.
 
-Entry for **Atlassian Codegeist 2026** — category **Apps for Software Teams**; eligible for the Rovo Agents, Atlassian MCP and Teamwork Graph bonus prizes.
+Entry for **Atlassian Codegeist 2026** — category **Apps for Software Teams**. The issue panel and project radar were exercised live on a Jira site, and the Rovo agent on an Atlassian Forge demo site (Rovo is not enabled on every site). The MCP module deploys and installs with the app; I did not test it with an external MCP client.
 
 ---
 
@@ -22,7 +22,7 @@ Entry for **Atlassian Codegeist 2026** — category **Apps for Software Teams**;
 | **IN_PROGRESS** | The issue is still open; evidence is reported honestly without pretending an open issue can be ready. |
 | **UNKNOWN** | No Teamwork Graph data reached ShipSignal (missing scope, no connector, rate limit). Missing data is never dressed up as a pass. |
 
-Rules are deterministic and ordered: failed deployments first, then open-PR-on-done, then no-evidence, then done-but-unverified, then in-progress. The engine is a pure function (`src/readiness.ts`) with 39 unit tests covering every path.
+Rules are deterministic and ordered: failed deployments first, then open-PR-on-done, then no-evidence, then done-but-unverified, then in-progress. The engine is a pure function (`src/readiness.ts`) with unit tests covering every path.
 
 ## The four surfaces
 

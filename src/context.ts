@@ -8,6 +8,7 @@ import { fetchDevStatus } from './dev-status';
 import { fetchIssueContext, type TwgIssueContext, type TwgTransport } from './teamwork-graph';
 import type {
   Blocker,
+  EvidenceSource,
   BlockerList,
   RadarEntry,
   RadarSummary,
@@ -42,6 +43,7 @@ export async function computeIssueReadiness(
   let facts: ReadinessFacts;
   try {
     const issue = await fetchIssue(deps.jira, issueKey);
+    let evidenceSource: EvidenceSource = 'teamwork-graph';
     let context: TwgIssueContext = cloudId
       ? await fetchIssueContext(deps.twg, { cloudId, issueId: issue.id })
       : {
@@ -59,6 +61,7 @@ export async function computeIssueReadiness(
       const dev = await fetchDevStatus(deps.jira, issue.id);
       if (dev.ok && (!context.available || dev.pullRequests.length > 0 || dev.deployments.length > 0)) {
         context = { available: true, pullRequests: dev.pullRequests, deployments: dev.deployments };
+        evidenceSource = 'jira-development';
       } else if (!dev.ok && !context.available) {
         // Both sources failed: say why for each, so the cause is visible
         // on screen instead of only the first failure.
@@ -74,6 +77,7 @@ export async function computeIssueReadiness(
       deployments: context.deployments,
       graphAvailable: context.available,
       graphDetail: context.detail,
+      evidenceSource,
     };
   } catch (thrown) {
     const detail =

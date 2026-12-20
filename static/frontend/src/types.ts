@@ -48,6 +48,7 @@ export interface IssueReadinessResponse {
   deployments: DeploymentFact[];
   graphAvailable: boolean;
   graphDetail?: string;
+  evidenceSource?: 'teamwork-graph' | 'jira-development';
   generatedAt: string;
 }
 

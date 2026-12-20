@@ -32,6 +32,13 @@ modules:
       name: ShipSignal
       description: Answers release-readiness questions for Jira issues and projects,
         using linked pull requests, deployments and the Teamwork Graph.
+      conversationStarters:
+        - Is KAN-1 ready to ship?
+        - What is blocking this project?
+      actions:
+        - get-issue-readiness
+        - get-project-radar
+        - list-release-blockers
       prompt: |
         You are ShipSignal, a release-readiness assistant for software teams.
 

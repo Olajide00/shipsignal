@@ -61,7 +61,13 @@ export interface ReadinessFacts {
   // line is quoted verbatim in the UI and by the agent, so it must never
   // contain secrets or raw stack traces.
   graphDetail?: string;
+  // Where the evidence actually came from. 'jira-development' means the
+  // Teamwork Graph did not answer usably and Jira's own Development data
+  // was used instead; the UI says so rather than claiming the graph.
+  evidenceSource?: EvidenceSource;
 }
+
+export type EvidenceSource = 'teamwork-graph' | 'jira-development';
 
 export type CheckResultState = 'PASS' | 'FAIL' | 'WARN' | 'SKIP';
 
@@ -150,6 +156,7 @@ export interface IssueReadinessResponse {
   deployments: DeploymentFact[];
   graphAvailable: boolean;
   graphDetail?: string;
+  evidenceSource?: EvidenceSource;
   generatedAt: string;
 }
 

@@ -69,6 +69,7 @@ export async function getIssueReadiness(
     deployments: facts.deployments,
     graphAvailable: facts.graphAvailable,
     graphDetail: facts.graphDetail,
+    evidenceSource: facts.evidenceSource,
     generatedAt: new Date().toISOString(),
   };
 }

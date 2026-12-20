@@ -134,6 +134,7 @@ describe('computeIssueReadiness fallback', () => {
       'cloud-1',
     );
     expect(facts.graphAvailable).toBe(true);
+    expect(facts.evidenceSource).toBe('jira-development');
     expect(readiness.verdict).toBe('READY');
   });
 

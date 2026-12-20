@@ -121,14 +121,25 @@ export function Evidence({
   );
 }
 
-export function GraphStatus({ available, detail }: { available: boolean; detail?: string }) {
-  return (
-    <p className={`graph-status ${available ? 'ok' : 'down'}`}>
-      {available
-        ? 'Teamwork Graph evidence: connected.'
-        : `Teamwork Graph evidence: unavailable.${detail ? ` ${detail}` : ''}`}
-    </p>
-  );
+export function GraphStatus({
+  available,
+  detail,
+  source,
+}: {
+  available: boolean;
+  detail?: string;
+  source?: 'teamwork-graph' | 'jira-development';
+}) {
+  let text: string;
+  if (!available) {
+    text = `Evidence unavailable.${detail ? ` ${detail}` : ''}`;
+  } else if (source === 'jira-development') {
+    text =
+      "Evidence source: Jira's own Development data (linked pull requests and deployments). The Teamwork Graph did not return usable details for this issue.";
+  } else {
+    text = 'Evidence source: Teamwork Graph, connected.';
+  }
+  return <p className={`graph-status ${available ? 'ok' : 'down'}`}>{text}</p>;
 }
 
 export function RefreshBar({
