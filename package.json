@@ -1,0 +1,28 @@
+{
+  "name": "shipsignal-forge-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ShipSignal - release readiness for Jira issues, computed from Teamwork Graph pull-request and deployment context. Atlassian Codegeist 2026 entry.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "build:frontend": "cd static/frontend && npm run build",
+    "build": "npm run typecheck && npm run test && npm run build:frontend",
+    "lint:manifest": "forge lint",
+    "verify": "npm run build && npm run lint:manifest"
+  },
+  "dependencies": {
+    "@forge/api": "^8.6.0",
+    "@forge/resolver": "^2.0.2"
+  },
+  "devDependencies": {
+    "@forge/cli": "^16.1.0",
+    "@types/node": "^22.0.0",
+    "typescript": "^5.6.0",
+    "vitest": "^3.0.0"
+  }
+}

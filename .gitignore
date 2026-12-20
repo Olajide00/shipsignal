@@ -1,0 +1,5 @@
+node_modules/
+static/frontend/build/
+*.log
+.env
+.DS_Store

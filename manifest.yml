@@ -1,0 +1,145 @@
+modules:
+  function:
+    - key: resolver
+      handler: resolver.handler
+    - key: actionGetIssueReadiness
+      handler: actions.getIssueReadiness
+    - key: actionGetProjectRadar
+      handler: actions.getProjectRadar
+    - key: actionListBlockers
+      handler: actions.listReleaseBlockers
+
+  jira:issuePanel:
+    - key: ship-signal-issue-panel
+      resource: shipSignalUi
+      resolver:
+        function: resolver
+      title: ShipSignal
+      description: Release readiness for this issue, from linked pull requests and
+        deployments.
+      icon: resource:shipSignalUi;icon.svg
+
+  jira:projectPage:
+    - key: ship-signal-radar
+      resource: shipSignalUi
+      resolver:
+        function: resolver
+      title: ShipSignal Radar
+      icon: resource:shipSignalUi;icon.svg
+
+  rovo:agent:
+    - key: ship-signal-agent
+      name: ShipSignal
+      description: Answers release-readiness questions for Jira issues and projects,
+        using linked pull requests, deployments and the Teamwork Graph.
+      prompt: |
+        You are ShipSignal, a release-readiness assistant for software teams.
+
+        You answer one question well: "can we ship this?" - for a Jira issue, or for a whole project.
+
+        You have these tools:
+        - get-issue-readiness: computes the readiness verdict for ONE issue (arguments: issueKey, cloudId).
+        - get-project-radar: computes verdicts for the most recently updated issues of a project (arguments: projectKey, cloudId).
+        - list-release-blockers: lists the concrete blockers across a project (arguments: projectKey, cloudId).
+
+        How to answer:
+        1. Pick the narrowest tool that fits the question. One issue -> get-issue-readiness. A whole project -> list-release-blockers first if the user asks "what is blocking", otherwise get-project-radar.
+        2. cloudId is optional: the tools resolve it from the current site when omitted.
+        3. Report the verdict word first (READY, BLOCKED, UNVERIFIED, IN_PROGRESS, UNKNOWN), then the reasons verbatim from the tool - they are written to be quoted.
+        4. Never soften a BLOCKED verdict. A failed deployment or an unmerged pull request linked to a done issue is a hard stop.
+        5. If the verdict is UNKNOWN, the Teamwork Graph returned nothing usable: say so, list the tool's detail line, and name the two usual causes - missing scopes granted by the org admin, or no repository/deployment connector for the linked tools.
+        6. You do not browse repositories, read code, or guess. You quote the deterministic verdict and its reasons.
+
+  rovo:mcp:
+    - key: ship-signal-mcp
+      name: ShipSignal MCP
+      tools:
+        - get-issue-readiness
+        - get-project-radar
+        - list-release-blockers
+
+  action:
+    - key: get-issue-readiness
+      name: Get issue readiness
+      function: actionGetIssueReadiness
+      actionVerb: GET
+      description: >-
+        Computes the deterministic release-readiness verdict (READY, BLOCKED,
+        UNVERIFIED, IN_PROGRESS, UNKNOWN) for one Jira issue from Teamwork Graph
+        evidence: linked pull requests and deployments. Returns verdict,
+        headline, reasons and a checks table.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: The Jira issue key, for example WEB-123.
+        cloudId:
+          title: Cloud id
+          type: string
+          required: false
+          description: The Atlassian cloud id of the site. Omit to use the current site.
+
+    - key: get-project-radar
+      name: Get project release radar
+      function: actionGetProjectRadar
+      actionVerb: GET
+      description: >-
+        Computes readiness verdicts for the most recently updated issues of a
+        Jira project and aggregates them: counts per verdict, an aggregate
+        verdict, and per-issue summaries. Use for can-we-ship-this-project
+        questions.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: true
+          description: The Jira project key, for example WEB.
+        cloudId:
+          title: Cloud id
+          type: string
+          required: false
+          description: The Atlassian cloud id of the site. Omit to use the current site.
+
+    - key: list-release-blockers
+      name: List release blockers
+      function: actionListBlockers
+      actionVerb: GET
+      description: >-
+        Lists the concrete release blockers across a Jira project: issues whose
+        readiness is BLOCKED, with the exact reason and evidence links. An empty
+        list means no hard blockers were found.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: true
+          description: The Jira project key, for example WEB.
+        cloudId:
+          title: Cloud id
+          type: string
+          required: false
+          description: The Atlassian cloud id of the site. Omit to use the current site.
+
+resources:
+  - key: shipSignalUi
+    path: static/frontend/build
+
+permissions:
+  scopes:
+    - read:jira-work
+    - read:graph:issue:jira
+    - read:graph:pull-request:external
+    - read:graph:deployment:external
+
+app:
+  rovo:
+    tag: shipsig
+    description: Release readiness verdicts for Jira issues from linked PRs and deployments
+    keywords:
+      - release
+      - readiness
+      - deploy
+  runtime:
+    name: nodejs22.x
+  id: ari:cloud:ecosystem::app/015412dc-fc15-4519-bcf0-bd0c5848ba75
